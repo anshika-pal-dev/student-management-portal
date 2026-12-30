@@ -14,6 +14,7 @@ import { StatCard } from '../components/StatCard';
 import { apiRequest } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { showBanner } from '../store/uiSlice';
+import { useHashTabRoute } from '../utils/routing';
 import type {
   AttendanceRecord,
   AttendanceStatus,
@@ -27,11 +28,28 @@ import type {
 
 type TeacherTab = 'analytics' | 'marks' | 'attendance';
 
+const TEACHER_ROUTE_TO_TAB: Record<string, TeacherTab> = {
+  '/teacher': 'analytics',
+  '/teacher/analytics': 'analytics',
+  '/teacher/marks': 'marks',
+  '/teacher/attendance': 'attendance',
+};
+
+const TEACHER_TAB_TO_ROUTE: Record<TeacherTab, string> = {
+  analytics: '/teacher/analytics',
+  marks: '/teacher/marks',
+  attendance: '/teacher/attendance',
+};
+
 export function TeacherDashboard() {
   const dispatch = useAppDispatch();
   const token = useAppSelector((state) => state.auth.token);
 
-  const [tab, setTab] = useState<TeacherTab>('analytics');
+  const [tab, setTab] = useHashTabRoute<TeacherTab>(
+    TEACHER_ROUTE_TO_TAB,
+    TEACHER_TAB_TO_ROUTE,
+    'analytics',
+  );
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);

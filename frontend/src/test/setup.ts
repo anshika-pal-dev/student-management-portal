@@ -7,6 +7,7 @@ import { afterEach, vi } from 'vitest';
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  window.location.hash = '';
   document.documentElement.classList.remove('dark');
   vi.restoreAllMocks();
 });

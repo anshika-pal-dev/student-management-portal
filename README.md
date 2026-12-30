@@ -3,7 +3,10 @@
 [![Student Management Portal CI](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/ci.yml)
 [![Deploy Frontend to GitHub Pages](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/deploy-pages.yml)
 
-**Frontend Live URL:** [https://anshika-pal-dev.github.io/student-management-portal/](https://anshika-pal-dev.github.io/student-management-portal/)
+- **Live Demo:** [https://anshika-pal-dev.github.io/student-management-portal/](https://anshika-pal-dev.github.io/student-management-portal/)
+- **Backend API & Swagger Docs:** [https://student-portal-api-yndk.onrender.com/docs](https://student-portal-api-yndk.onrender.com/docs)
+
+> **Cold-start note:** The free backend hosted on Render sleeps after inactivity and may take up to a minute to wake up on the first request.
 
 A full-stack, role-based **Student Management Portal** built with **React + TypeScript + Vite + Redux Toolkit + Tailwind CSS** on the frontend and **FastAPI + SQLAlchemy + Alembic + JWT/bcrypt** on the backend, supporting SQLite in development and PostgreSQL (Neon / Supabase) in production.
 
@@ -49,9 +52,9 @@ A full-stack, role-based **Student Management Portal** built with **React + Type
 
 - **Frontend:** React 19, TypeScript, Vite 6, Redux Toolkit, Tailwind CSS v4, Lucide React
 - **Backend:** FastAPI, SQLAlchemy 2, Alembic, PyJWT, bcrypt, ReportLab
-- **Database:** SQLite (local dev) · PostgreSQL on Neon / Supabase (production)
+- **Database:** SQLite (dev & free demo) · PostgreSQL on Neon / Supabase (optional production DB)
 - **Testing:** Pytest + HTTPX (backend), Vitest + React Testing Library (frontend)
-- **Deployment & CI:** Vercel (frontend), Render (backend), GitHub Actions (CI)
+- **Deployment & CI:** GitHub Pages (frontend), Render (backend), GitHub Actions (CI & CD)
 
 ---
 
@@ -68,7 +71,9 @@ A full-stack, role-based **Student Management Portal** built with **React + Type
 
 ---
 
-## Key API Endpoints (Interactive Docs at `/docs`)
+## Key API Endpoints
+
+Interactive Swagger UI is live at [https://student-portal-api-yndk.onrender.com/docs](https://student-portal-api-yndk.onrender.com/docs) (or `/docs` locally).
 
 | Method & Path | Access | Purpose |
 | :--- | :--- | :--- |
@@ -135,8 +140,14 @@ cd frontend && npm test && npm run build
 
 ---
 
-## Free Deployment (GitHub Pages + Render)
+## Production Deployment (GitHub Pages + Render)
 
-1. **Frontend (GitHub Pages — Automated):** `.github/workflows/deploy-pages.yml` automatically builds and deploys `frontend/` to `https://anshika-pal-dev.github.io/student-management-portal/`.
-2. **Backend (Render Free Tier):** In Render → **New + → Blueprint**, connect `anshika-pal-dev/student-management-portal`. `render.yaml` pre-configures SQLite (`sqlite:///./portal.db`), `AUTO_SEED_DEMO=true`, and `CORS_ORIGINS=https://anshika-pal-dev.github.io`. (Swap `DATABASE_URL` to a free Neon/Supabase PostgreSQL URI anytime for persistent production storage.)
-3. **Link Frontend to Backend:** Add `VITE_API_URL=https://<your-render-service>.onrender.com` under GitHub Repository **Settings → Secrets and variables → Actions → Variables** and re-run the Pages workflow (or paste the Render URL directly in the **API URL** panel on the login page).
+1. **Frontend on GitHub Pages (Automated CI/CD):**
+   - [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml) builds `frontend/` with `--base=/student-management-portal/`, copies `dist/index.html` to `dist/404.html` as a client-side route fallback, and publishes to [https://anshika-pal-dev.github.io/student-management-portal/](https://anshika-pal-dev.github.io/student-management-portal/).
+   - Inner routes (such as `#/admin/students`, `#/teacher/marks`, `#/teacher/attendance`) survive page reloads without 404 errors, and direct path visits like `/student-management-portal/admin/students` resolve cleanly via the `404.html` SPA fallback.
+   - `VITE_API_URL` is injected at build time via GitHub Repository Actions Variable (`https://student-portal-api-yndk.onrender.com`).
+
+2. **Backend on Render:**
+   - Deployed from [`render.yaml`](./render.yaml) (`rootDir: backend`) running `pip install -r requirements.txt && alembic upgrade head` and `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+   - Pre-configured with `CORS_ORIGINS=https://anshika-pal-dev.github.io,http://localhost:5173,http://127.0.0.1:5173` and `AUTO_SEED_DEMO=true`.
+   - Currently runs with SQLite (`sqlite:///./portal.db`) for zero-cost demo hosting; set `DATABASE_URL` in Render to a Neon or Supabase PostgreSQL connection string whenever persistent production storage is needed.

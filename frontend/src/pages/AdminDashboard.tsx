@@ -17,6 +17,7 @@ import { StatCard } from '../components/StatCard';
 import { apiRequest } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { showBanner } from '../store/uiSlice';
+import { useHashTabRoute } from '../utils/routing';
 import type {
   AdminOverviewResponse,
   Exam,
@@ -28,11 +29,30 @@ import type {
 
 type AdminTab = 'overview' | 'students' | 'teachers' | 'academics';
 
+const ADMIN_ROUTE_TO_TAB: Record<string, AdminTab> = {
+  '/admin': 'overview',
+  '/admin/overview': 'overview',
+  '/admin/students': 'students',
+  '/admin/teachers': 'teachers',
+  '/admin/academics': 'academics',
+};
+
+const ADMIN_TAB_TO_ROUTE: Record<AdminTab, string> = {
+  overview: '/admin/overview',
+  students: '/admin/students',
+  teachers: '/admin/teachers',
+  academics: '/admin/academics',
+};
+
 export function AdminDashboard() {
   const dispatch = useAppDispatch();
   const token = useAppSelector((state) => state.auth.token);
 
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [tab, setTab] = useHashTabRoute<AdminTab>(
+    ADMIN_ROUTE_TO_TAB,
+    ADMIN_TAB_TO_ROUTE,
+    'overview',
+  );
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
   const [students, setStudents] = useState<Student[]>([]);

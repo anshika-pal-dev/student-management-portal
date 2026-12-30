@@ -82,6 +82,9 @@ const authSlice = createSlice({
       state.status = 'idle';
       state.error = null;
       saveStoredToken(null);
+      if (typeof window !== 'undefined' && window.location.hash) {
+        window.location.hash = '';
+      }
     },
     clearAuthError(state) {
       state.error = null;

@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../../App';
 import { getApiBaseUrl, setCustomApiBaseUrl } from '../../services/api';
+import { resolveInitialRoute } from '../../utils/routing';
 import { createAppStore } from '../index';
 import { logout } from '../authSlice';
 import { toggleDarkMode } from '../uiSlice';
@@ -319,5 +320,21 @@ describe('EduPulse Portal Redux & UI integration', () => {
     expect(getApiBaseUrl()).toBe('https://student-portal-api.onrender.com');
     setCustomApiBaseUrl('');
     expect(getApiBaseUrl()).toBe('http://127.0.0.1:8000');
+  });
+
+  it('restores inner admin routes from hash and direct path fallback', () => {
+    const routeMap = {
+      '/admin/overview': 'overview',
+      '/admin/students': 'students',
+    } as const;
+
+    window.location.hash = '#/admin/students';
+    expect(resolveInitialRoute(routeMap, 'overview')).toBe('students');
+
+    window.location.hash = '';
+    window.history.replaceState(null, '', '/admin/students');
+    expect(resolveInitialRoute(routeMap, 'overview')).toBe('students');
+    expect(window.location.hash).toBe('#/admin/students');
+    window.history.replaceState(null, '', '/');
   });
 });

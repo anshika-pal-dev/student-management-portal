@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../../App';
+import { getApiBaseUrl, setCustomApiBaseUrl } from '../../services/api';
 import { createAppStore } from '../index';
 import { logout } from '../authSlice';
 import { toggleDarkMode } from '../uiSlice';
@@ -310,5 +311,13 @@ describe('EduPulse Portal Redux & UI integration', () => {
     expect(await screen.findByText('Students Below Threshold')).toBeInTheDocument();
     expect(screen.getByText('92.6%')).toBeInTheDocument();
     expect(screen.getByText('Kabir Patel')).toBeInTheDocument();
+  });
+
+  it('persists custom backend API URL overrides cleanly', () => {
+    expect(getApiBaseUrl()).toBe('http://127.0.0.1:8000');
+    setCustomApiBaseUrl('https://student-portal-api.onrender.com///');
+    expect(getApiBaseUrl()).toBe('https://student-portal-api.onrender.com');
+    setCustomApiBaseUrl('');
+    expect(getApiBaseUrl()).toBe('http://127.0.0.1:8000');
   });
 });

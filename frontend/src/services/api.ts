@@ -1,6 +1,55 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
-).replace(/\/+$/, '');
+const API_STORAGE_KEY = 'smp:api-url';
+const ENV_API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+
+function normalizeBaseUrl(raw: string): string {
+  return raw.trim().replace(/\/+$/, '');
+}
+
+export function getStoredApiBaseUrl(): string {
+  try {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = params.get('api');
+      if (fromQuery && /^https?:\/\//i.test(fromQuery.trim())) {
+        const cleaned = normalizeBaseUrl(fromQuery);
+        localStorage.setItem(API_STORAGE_KEY, cleaned);
+        return cleaned;
+      }
+    }
+    return normalizeBaseUrl(localStorage.getItem(API_STORAGE_KEY) || '');
+  } catch {
+    return '';
+  }
+}
+
+export function setCustomApiBaseUrl(url: string): void {
+  try {
+    const cleaned = normalizeBaseUrl(url);
+    if (cleaned) {
+      localStorage.setItem(API_STORAGE_KEY, cleaned);
+    } else {
+      localStorage.removeItem(API_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getApiBaseUrl(): string {
+  const stored = getStoredApiBaseUrl();
+  if (stored) return stored;
+  if (ENV_API_URL) return ENV_API_URL;
+  return 'http://127.0.0.1:8000';
+}
+
+export function hasConfiguredApiUrl(): boolean {
+  if (getStoredApiBaseUrl() || ENV_API_URL) return true;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1' || host === '';
+  }
+  return true;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -24,7 +73,7 @@ export async function apiRequest<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     headers,
   });
@@ -57,7 +106,7 @@ export async function downloadReportCardPdf(
   rollNo: string,
   token: string,
 ): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/students/${studentId}/report-card/pdf`, {
+  const response = await fetch(`${getApiBaseUrl()}/students/${studentId}/report-card/pdf`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },

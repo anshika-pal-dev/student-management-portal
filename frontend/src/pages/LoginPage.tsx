@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   GraduationCap,
+  Link2,
   Loader2,
   Lock,
   Mail,
@@ -11,6 +12,11 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import {
+  getApiBaseUrl,
+  hasConfiguredApiUrl,
+  setCustomApiBaseUrl,
+} from '../services/api';
 import { clearAuthError, loginUser } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toggleDarkMode } from '../store/uiSlice';
@@ -50,6 +56,12 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [apiConfigured, setApiConfigured] = useState(() => hasConfiguredApiUrl());
+  const [showApiConfig, setShowApiConfig] = useState(() => !hasConfiguredApiUrl());
+  const [apiUrlInput, setApiUrlInput] = useState(() =>
+    hasConfiguredApiUrl() ? getApiBaseUrl() : '',
+  );
+  const [apiSavedMessage, setApiSavedMessage] = useState<string | null>(null);
 
   const isLoading = status === 'loading';
 
@@ -59,18 +71,37 @@ export function LoginPage() {
     dispatch(loginUser({ email: email.trim(), password }));
   }
 
-  function handleDemoFill(demoEmail: string, demoPassword: string, autoSubmit = false) {
+  function handleSaveApiUrl() {
+    setCustomApiBaseUrl(apiUrlInput);
+    setApiConfigured(hasConfiguredApiUrl());
+    setApiSavedMessage(
+      apiUrlInput.trim() ? `Connected API: ${getApiBaseUrl()}` : 'Reset to default API URL.',
+    );
+    if (apiUrlInput.trim()) {
+      setShowApiConfig(false);
+    }
+  }
+
+  function handleDemoFill(demoEmail: string, demoPassword: string) {
     dispatch(clearAuthError());
     setEmail(demoEmail);
     setPassword(demoPassword);
-    if (autoSubmit) {
-      dispatch(loginUser({ email: demoEmail, password: demoPassword }));
-    }
   }
 
   return (
     <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-10 dark:bg-slate-950 sm:px-6">
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+      <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
+        <button
+          type="button"
+          onClick={() => setShowApiConfig((prev) => !prev)}
+          aria-label="Configure backend API URL"
+          title="Configure backend API URL"
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 shadow-xs transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+        >
+          <Link2 size={15} />
+          <span className="hidden sm:inline">API URL</span>
+        </button>
+
         <button
           type="button"
           onClick={() => dispatch(toggleDarkMode())}
@@ -95,6 +126,39 @@ export function LoginPage() {
         </div>
 
         <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          {(showApiConfig || !apiConfigured) && (
+            <div className="mb-5 rounded-2xl border border-sky-200 bg-sky-50/80 p-3.5 text-xs text-sky-900 dark:border-sky-900/70 dark:bg-sky-950/40 dark:text-sky-100">
+              <p className="font-semibold">
+                {apiConfigured ? 'Backend API Endpoint' : 'Connect Your FastAPI Backend URL'}
+              </p>
+              <p className="mt-1 text-[11px] text-sky-700 dark:text-sky-300">
+                Paste your deployed Render FastAPI URL (or set GitHub variable{' '}
+                <code className="font-mono">VITE_API_URL</code>).
+              </p>
+              <div className="mt-2.5 flex gap-2">
+                <input
+                  type="url"
+                  value={apiUrlInput}
+                  onChange={(e) => setApiUrlInput(e.target.value)}
+                  placeholder="https://student-portal-api.onrender.com"
+                  className="min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-sky-800 dark:bg-slate-950 dark:text-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveApiUrl}
+                  className="shrink-0 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                >
+                  Save
+                </button>
+              </div>
+              {apiSavedMessage && (
+                <p className="mt-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                  {apiSavedMessage}
+                </p>
+              )}
+            </div>
+          )}
+
           {error && (
             <div
               role="alert"
@@ -175,7 +239,7 @@ export function LoginPage() {
                   <button
                     key={acct.role}
                     type="button"
-                    onClick={() => handleDemoFill(acct.email, acct.password, false)}
+                    onClick={() => handleDemoFill(acct.email, acct.password)}
                     className={`flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center transition dark:border-slate-800 dark:bg-slate-950/60 ${acct.accent}`}
                   >
                     <Icon size={16} className="text-slate-600 dark:text-slate-300" />

@@ -1,6 +1,9 @@
 # EduPulse — Student Management Portal
 
 [![Student Management Portal CI](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/ci.yml)
+[![Deploy Frontend to GitHub Pages](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/anshika-pal-dev/student-management-portal/actions/workflows/deploy-pages.yml)
+
+**Frontend Live URL:** [https://anshika-pal-dev.github.io/student-management-portal/](https://anshika-pal-dev.github.io/student-management-portal/)
 
 A full-stack, role-based **Student Management Portal** built with **React + TypeScript + Vite + Redux Toolkit + Tailwind CSS** on the frontend and **FastAPI + SQLAlchemy + Alembic + JWT/bcrypt** on the backend, supporting SQLite in development and PostgreSQL (Neon / Supabase) in production.
 
@@ -132,8 +135,8 @@ cd frontend && npm test && npm run build
 
 ---
 
-## Production Deployment
+## Free Deployment (GitHub Pages + Render)
 
-1. **PostgreSQL (Neon or Supabase):** Create a database and copy the `postgresql://...` connection URI.
-2. **Backend (Render):** Connect the repository with `render.yaml` (`rootDir: backend`), set `DATABASE_URL` to your Neon/Supabase URI, and set `CORS_ORIGINS` to your Vercel domain.
-3. **Frontend (Vercel):** Import the `frontend/` directory on Vercel (`vercel.json` handles SPA rewrites) and set `VITE_API_URL` to your deployed Render API URL.
+1. **Frontend (GitHub Pages — Automated):** `.github/workflows/deploy-pages.yml` automatically builds and deploys `frontend/` to `https://anshika-pal-dev.github.io/student-management-portal/`.
+2. **Backend (Render Free Tier):** In Render → **New + → Blueprint**, connect `anshika-pal-dev/student-management-portal`. `render.yaml` pre-configures SQLite (`sqlite:///./portal.db`), `AUTO_SEED_DEMO=true`, and `CORS_ORIGINS=https://anshika-pal-dev.github.io`. (Swap `DATABASE_URL` to a free Neon/Supabase PostgreSQL URI anytime for persistent production storage.)
+3. **Link Frontend to Backend:** Add `VITE_API_URL=https://<your-render-service>.onrender.com` under GitHub Repository **Settings → Secrets and variables → Actions → Variables** and re-run the Pages workflow (or paste the Render URL directly in the **API URL** panel on the login page).
